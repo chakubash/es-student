@@ -1,7 +1,7 @@
-#include <stdio.h>
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
 #include "led.h"
+#include "log.h"
 
 const uint BUTTON_PIN = 15;
 const uint DEBOUNCE_MS = 20;
@@ -23,13 +23,18 @@ void handle_command(int command)
     {
         led_set(false);
     }
+    else if (command == 'v')
+    {
+        log_version();
+        return;
+    }
     else
     {
-        printf("unknown command: %c\n", command);
+        LOG_ERR("unknown command: %c\n", command);
         return;
     }
 
-    printf("led %s\n", led_is_on() ? "on" : "off");
+    LOG_INF("led %s\n", led_is_on() ? "on" : "off");
 }
 
 int main(void)
@@ -48,13 +53,14 @@ int main(void)
         if (previous && !current)
         {
             led_toggle();
-            printf("led %s\n", led_is_on() ? "on" : "off");
+            LOG_INF("led %s\n", led_is_on() ? "on" : "off");
         }
         previous = current;
 
         int command = getchar_timeout_us(0);
         if (command != PICO_ERROR_TIMEOUT)
         {
+            LOG_DBG("got %c\n", command);
             handle_command(command);
         }
     }
