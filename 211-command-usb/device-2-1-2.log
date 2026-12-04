@@ -1,0 +1,32 @@
+задание: 2.1.2
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 50444672A87E191C
+порт: /dev/cu.usbmodem101
+начало: 2026-12-04T23:27:09
+   0.000 --> enable
+   0.122 <-- enable
+   0.122 <-- dbg read_line:88 got enable
+   0.122 <-- inf cmd_enable:30 led on
+   2.132 --> disable
+   2.283 <-- disable
+   2.283 <-- dbg read_line:88 got disable
+   2.283 <-- inf cmd_disable:36 led off
+   4.296 --> info
+   4.383 <-- info
+   4.383 <-- dbg read_line:88 got info
+   4.383 <-- project: 211-command-usb
+   4.384 <-- repo: https://github.com/chakubash/es-student
+   4.384 <-- board: pico
+   4.384 <-- serial: 50444672A87E191C
+   4.384 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   4.384 <-- pico-sdk: 2.3.0
+   6.397 --> ping
+   6.484 <-- ping
+   6.484 <-- dbg read_line:88 got ping
+   6.484 <-- pong
+   8.502 --> nosuchcommand
+   8.765 <-- nosuchcommand
+   8.765 <-- dbg read_line:88 got nosuchcommand
+   8.766 <-- err handle_command:65 unknown command: nosuchcommand
+итог: отправлено команд 5, принято строк 20
