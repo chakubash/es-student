@@ -5,6 +5,7 @@
 #include "log.h"
 #include "device.h"
 #include "command.h"
+#include "memory.h"
 
 const uint BUTTON_PIN = 15;
 const uint DEBOUNCE_MS = 20;
@@ -47,6 +48,7 @@ const struct command_t commands[] = {
     {"info", device_info},
     {"version", log_version},
     {"ping", cmd_ping},
+    {"mem_info", mem_info},
 };
 
 void handle_command(const char *command)
