@@ -1,0 +1,18 @@
+задание: 1.3.2
+проект: 131-hello-usb
+устройство: 2e8a:000a
+серийный номер: 50444672A87E191C
+порт: /dev/cu.usbmodem101
+начало: 2026-12-04T22:25:47
+   0.230 <-- Hello, world!
+   1.230 <-- Hello, world!
+   2.230 <-- Hello, world!
+   3.230 <-- Hello, world!
+   4.230 <-- Hello, world!
+   5.230 <-- Hello, world!
+   6.230 <-- Hello, world!
+   7.231 <-- Hello, world!
+   8.230 <-- Hello, world!
+   9.230 <-- Hello, world!
+  10.230 <-- Hello, world!
+итог: принято строк 11 за 10.0 с
