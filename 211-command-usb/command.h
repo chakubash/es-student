@@ -12,6 +12,6 @@ struct command_t
 };
 
 extern const struct command_t commands[];
-#define COMMAND_COUNT (sizeof(commands) / sizeof(commands[0]))
+extern const uint command_count;
 
 #endif
