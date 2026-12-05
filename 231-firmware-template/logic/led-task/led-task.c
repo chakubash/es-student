@@ -16,9 +16,17 @@ void led_task_init(void)
 void led_task_set_state(led_state_t state)
 {
     led_state = state;
-    led_on = state != LED_STATE_OFF;
     last_toggle_us = systime_us();
-    platform_led_set(led_on);
+    if (state == LED_STATE_OFF)
+    {
+        led_on = false;
+        platform_led_set(false);
+    }
+    else
+    {
+        led_on = true;
+        platform_led_set(true);
+    }
 }
 
 led_state_t led_task_get_state(void)
