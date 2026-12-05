@@ -6,6 +6,7 @@
 #include "command.h"
 #include "memory.h"
 #include "clock.h"
+#include "profiling.h"
 
 #define LINE_SIZE 32
 
@@ -44,7 +45,20 @@ static void cmd_calc_pi(void)
     printf("time: %llu ms\n", (unsigned long long)(spent_us / 1000));
 }
 
+static void cmd_main_time_exec(void)
+{
+    printf("iteration avg %.2f us, max %u us\n", profiling_avg_us(), (unsigned)profiling_max_us());
+}
+
+static void cmd_main_time_reset(void)
+{
+    profiling_reset_max();
+    puts("max reset");
+}
+
 const struct command_t commands[] = {
+    {"main_time_reset", cmd_main_time_reset},
+    {"main_time_exec", cmd_main_time_exec},
     {"calc_pi", cmd_calc_pi},
     {"uptime", uptime},
     {"clk_info", clk_info},
@@ -133,9 +147,11 @@ int main(void)
 {
     stdio_init_all();
     led_init();
+    profiling_init();
 
     while (1)
     {
+        profiling_iteration();
         blink();
         read_line();
     }

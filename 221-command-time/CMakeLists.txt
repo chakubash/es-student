@@ -11,6 +11,7 @@ pico_sdk_init()
 
 add_executable(${PROJECT_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}/main.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/profiling/profiling.c
     ${CMAKE_CURRENT_SOURCE_DIR}/clock/clock.c
     ${CMAKE_CURRENT_SOURCE_DIR}/memory/memory.c
     ${CMAKE_CURRENT_SOURCE_DIR}/device/device.c
@@ -56,4 +57,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/clock
+)
+
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/profiling
 )

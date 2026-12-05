@@ -1,0 +1,36 @@
+задание: 2.2.4
+проект: 221-command-time
+устройство: 2e8a:000a
+серийный номер: 50444672A87E191C
+порт: /dev/cu.usbmodem101
+начало: 2026-12-05T12:38:24
+   0.000 --> main_time_reset
+   0.001 <-- main_time_reset
+   0.001 <-- dbg read_line:112 got main_time_reset
+   0.002 <-- max reset
+   2.027 --> main_time_exec
+   2.028 <-- main_time_exec
+   2.028 <-- dbg read_line:112 got main_time_exec
+   2.029 <-- iteration avg 2.48 us, max 552 us
+   3.052 --> calc_pi
+   3.053 <-- calc_pi
+   3.053 <-- dbg read_line:112 got calc_pi
+   7.752 <-- pi: 3.14159165
+   7.752 <-- time: 4698 ms
+   9.179 --> main_time_exec
+   9.180 <-- main_time_exec
+   9.180 <-- dbg read_line:112 got main_time_exec
+   9.181 <-- iteration avg 5.61 us, max 4699183 us
+  14.256 --> main_time_exec
+  14.257 <-- main_time_exec
+  14.257 <-- dbg read_line:112 got main_time_exec
+  14.257 <-- iteration avg 2.61 us, max 4699183 us
+  15.269 --> main_time_reset
+  15.270 <-- main_time_reset
+  15.270 <-- dbg read_line:112 got main_time_reset
+  15.270 <-- max reset
+  16.288 --> main_time_exec
+  16.288 <-- main_time_exec
+  16.288 <-- dbg read_line:112 got main_time_exec
+  16.289 <-- iteration avg 2.56 us, max 291 us
+итог: отправлено команд 7, принято строк 22
