@@ -7,7 +7,6 @@
 #define PROFILING_ENABLED 1
 #endif
 
-// Число слотов для измеряемых участков программы.
 #define PROFILING_STOPWATCH_COUNT 8
 
 typedef struct
