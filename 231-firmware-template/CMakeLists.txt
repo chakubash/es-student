@@ -11,6 +11,13 @@ add_compile_options(-Wall)
 
 add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)
 
+option(PROFILING_ENABLED "Measure execution time of firmware tasks" ON)
+if(PROFILING_ENABLED)
+    target_compile_definitions(profiling PUBLIC PROFILING_ENABLED=1)
+else()
+    target_compile_definitions(profiling PUBLIC PROFILING_ENABLED=0)
+endif()
+
 add_executable(${PROJECT_NAME}
     main.c
     platform/platform.c
