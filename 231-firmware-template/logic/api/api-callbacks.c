@@ -138,17 +138,29 @@ static void cmd_pi(const command_t *command)
     }
 }
 
-static void cmd_main_time_exec(const command_t *command)
+static void cmd_profiling(const command_t *command)
 {
     (void)command;
-    printf("iteration avg %.2f us, max %u us\n", profiling_avg_us(), (unsigned)profiling_max_us());
+#if PROFILING_ENABLED
+    for (uint32_t id = 0; id < PROFILING_STOPWATCH_COUNT; id++)
+    {
+        profiling_result_t result;
+        if (profiling_get(id, &result))
+        {
+            printf("%-10s count %-10u mean %.2f us  max %u us\n",
+                   result.name, (unsigned)result.count, result.mean_us, (unsigned)result.max_us);
+        }
+    }
+#else
+    puts("profiling is disabled in this build");
+#endif
 }
 
-static void cmd_main_time_reset(const command_t *command)
+static void cmd_profiling_reset(const command_t *command)
 {
     (void)command;
-    profiling_reset_max();
-    puts("max reset");
+    profiling_reset();
+    puts("profiling reset");
 }
 
 const api_command_t api_commands[] = {
@@ -161,8 +173,8 @@ const api_command_t api_commands[] = {
     {"button", "button state and press count", cmd_button},
     {"pi_start", "pi_start [terms]", cmd_pi_start},
     {"pi", "show result or progress", cmd_pi},
-    {"main_time_exec", "superloop iteration: average and maximum", cmd_main_time_exec},
-    {"main_time_reset", "reset maximum iteration", cmd_main_time_reset},
+    {"profiling", "show stopwatch results", cmd_profiling},
+    {"profiling_reset", "reset stopwatches", cmd_profiling_reset},
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);

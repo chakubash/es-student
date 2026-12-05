@@ -1,42 +1,90 @@
 #include "profiling/profiling.h"
+
+#if PROFILING_ENABLED
 #include "pico/time.h"
+#include <stddef.h>
 
-// Экспоненциальное сглаживание с весом 2^-19 для нового замера. В аккумуляторе 8 дробных битов.
-#define AVG_SHIFT 19
-#define FRACTION_SHIFT 8
-
-static uint32_t previous_us;
-static uint32_t max_us;
-static uint64_t avg_sum;
-
-void profiling_init(void)
+typedef struct
 {
-    previous_us = time_us_32();
-}
+    const char *name;
+    uint32_t start_us;
+    uint32_t count;
+    uint64_t total_us;
+    uint32_t max_us;
+    bool started;
+} stopwatch_t;
 
-void profiling_iteration(void)
+static stopwatch_t watches[PROFILING_STOPWATCH_COUNT];
+
+void profiling_stopwatch_init(uint32_t id, const char *name)
 {
-    uint32_t now_us = time_us_32();
-    uint32_t iteration_us = now_us - previous_us;
-    previous_us = now_us;
-    if (iteration_us > max_us)
+    if (id < PROFILING_STOPWATCH_COUNT)
     {
-        max_us = iteration_us;
+        watches[id] = (stopwatch_t){.name = name};
     }
-    avg_sum = avg_sum - (avg_sum >> AVG_SHIFT) + ((uint64_t)iteration_us << FRACTION_SHIFT);
 }
 
-float profiling_avg_us(void)
+void profiling_start(uint32_t id)
 {
-    return (float)(avg_sum >> AVG_SHIFT) / (1u << FRACTION_SHIFT);
+    stopwatch_t *watch = &watches[id];
+    watch->start_us = time_us_32();
+    watch->started = true;
 }
 
-uint32_t profiling_max_us(void)
+void profiling_stop(uint32_t id)
 {
-    return max_us;
+    stopwatch_t *watch = &watches[id];
+    if (!watch->started)
+    {
+        return;
+    }
+    const uint32_t elapsed_us = time_us_32() - watch->start_us;
+    watch->started = false;
+    watch->count++;
+    watch->total_us += elapsed_us;
+    if (elapsed_us > watch->max_us)
+    {
+        watch->max_us = elapsed_us;
+    }
 }
 
-void profiling_reset_max(void)
+bool profiling_get(uint32_t id, profiling_result_t *result)
 {
-    max_us = 0;
+    if (id >= PROFILING_STOPWATCH_COUNT || watches[id].name == NULL)
+    {
+        return false;
+    }
+    const stopwatch_t *watch = &watches[id];
+    result->name = watch->name;
+    result->count = watch->count;
+    result->mean_us = watch->count ? (double)watch->total_us / watch->count : 0.0;
+    result->max_us = watch->max_us;
+    return true;
 }
+
+void profiling_reset(void)
+{
+    for (uint32_t i = 0; i < PROFILING_STOPWATCH_COUNT; i++)
+    {
+        const char *name = watches[i].name;
+        watches[i] = (stopwatch_t){.name = name};
+    }
+}
+#else
+void profiling_stopwatch_init(uint32_t id, const char *name)
+{
+    (void)id;
+    (void)name;
+}
+
+bool profiling_get(uint32_t id, profiling_result_t *result)
+{
+    (void)id;
+    (void)result;
+    return false;
+}
+
+void profiling_reset(void)
+{
+}
+#endif
