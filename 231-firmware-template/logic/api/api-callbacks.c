@@ -4,6 +4,7 @@
 #include "profiling/profiling.h"
 #include "systime/systime.h"
 #include "led-task/led-task.h"
+#include "button-task/button-task.h"
 
 #include <errno.h>
 #include <stdio.h>
@@ -93,6 +94,13 @@ static void cmd_led_blink(const command_t *command)
     print_led_state();
 }
 
+static void cmd_button(const command_t *command)
+{
+    (void)command;
+    printf("button: %s, presses %u\n", button_task_is_pressed() ? "pressed" : "released",
+           (unsigned)button_task_get_press_count());
+}
+
 static void cmd_calc_pi(const command_t *command)
 {
     uint32_t terms = 1000000;
@@ -139,6 +147,7 @@ const api_command_t api_commands[] = {
     {"led_disable", "turn LED off", cmd_led_disable},
     {"led_blink", "start blinking", cmd_led_blink},
     {"led_period", "led_period <period_ms>", cmd_led_period},
+    {"button", "button state and press count", cmd_button},
     {"calc_pi", "calculate pi: calc_pi [terms]", cmd_calc_pi},
     {"main_time_exec", "superloop iteration: average and maximum", cmd_main_time_exec},
     {"main_time_reset", "reset maximum iteration", cmd_main_time_reset},
