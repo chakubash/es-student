@@ -6,6 +6,9 @@
 #include "device.h"
 #include "pico/stdlib.h"
 #include "hardware/regs/addressmap.h"
+#include "hardware/regs/sio.h"
+#include "hardware/gpio.h"
+#include "led.h"
 
 extern char __flash_binary_start;
 extern char __flash_binary_end;
@@ -96,4 +99,24 @@ void fw_info(void)
         puts("heap_variable   allocation failed");
     }
     free(heap_variable);
+}
+
+#define VECTOR_TABLE 0x10000100u
+
+void boot_info(void)
+{
+    const uint32_t *vectors = (const uint32_t *)VECTOR_TABLE;
+    uint32_t stack_top = vectors[0];
+    uint32_t reset_handler = vectors[1];
+
+    const volatile uint32_t *gpio_in = (const volatile uint32_t *)(SIO_BASE + SIO_GPIO_IN_OFFSET);
+    uint32_t level = (*gpio_in >> led_pin()) & 1u;
+
+    printf("vector table   0x%08x\n", (unsigned)VECTOR_TABLE);
+    printf("  stack top    0x%08x\n", (unsigned)stack_top);
+    printf("  reset        0x%08x\n", (unsigned)reset_handler);
+    printf("  reset (even) 0x%08x\n", (unsigned)(reset_handler & ~1u));
+    printf("gpio in        0x%08x\n", (unsigned)(uintptr_t)gpio_in);
+    printf("  led bit      %u\n", (unsigned)level);
+    printf("  gpio_get     %u\n", (unsigned)gpio_get(led_pin()));
 }

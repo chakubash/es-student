@@ -1,0 +1,45 @@
+задание: 2.1.6
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 50444672A87E191C
+порт: /dev/cu.usbmodem101
+начало: 2026-12-05T12:32:07
+   0.000 --> boot_info
+   0.198 <-- boot_info
+   0.198 <-- dbg read_line:95 got boot_info
+   0.198 <-- vector table   0x10000100
+   0.199 <-- stack top    0x20042000
+   0.199 <-- reset        0x100001f7
+   0.199 <-- reset (even) 0x100001f6
+   0.199 <-- gpio in        0xd0000004
+   0.199 <-- led bit      0
+   0.199 <-- gpio_get     0
+   2.210 --> enable
+   2.339 <-- enable
+   2.340 <-- dbg read_line:95 got enable
+   2.340 <-- inf cmd_enable:31 led on
+   4.359 --> boot_info
+   4.540 <-- boot_info
+   4.540 <-- dbg read_line:95 got boot_info
+   4.540 <-- vector table   0x10000100
+   4.540 <-- stack top    0x20042000
+   4.541 <-- reset        0x100001f7
+   4.541 <-- reset (even) 0x100001f6
+   4.541 <-- gpio in        0xd0000004
+   4.541 <-- led bit      1
+   4.541 <-- gpio_get     1
+   6.556 --> disable
+   6.701 <-- disable
+   6.702 <-- dbg read_line:95 got disable
+   6.702 <-- inf cmd_disable:37 led off
+   8.712 --> boot_info
+   8.902 <-- boot_info
+   8.902 <-- dbg read_line:95 got boot_info
+   8.902 <-- vector table   0x10000100
+   8.902 <-- stack top    0x20042000
+   8.902 <-- reset        0x100001f7
+   8.903 <-- reset (even) 0x100001f6
+   8.903 <-- gpio in        0xd0000004
+   8.903 <-- led bit      0
+   8.903 <-- gpio_get     0
+итог: отправлено команд 5, принято строк 33
