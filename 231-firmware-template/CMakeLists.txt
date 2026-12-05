@@ -14,6 +14,7 @@ add_executable(${PROJECT_NAME}
     platform/platform.c
     logic/api/api.c
     logic/api/api-callbacks.c
+    logic/led-task/led-task.c
     stdio-text-protocol/stdio-text-protocol.c
     systime/systime.c
     profiling/profiling.c

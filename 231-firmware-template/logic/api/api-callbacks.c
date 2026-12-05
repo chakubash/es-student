@@ -3,6 +3,7 @@
 #include "firmware.h"
 #include "profiling/profiling.h"
 #include "systime/systime.h"
+#include "led-task/led-task.h"
 
 #include <errno.h>
 #include <stdio.h>
@@ -47,6 +48,51 @@ static void cmd_uptime(const command_t *command)
     printf("uptime: %llu ms\n", (unsigned long long)systime_ms());
 }
 
+static void print_led_state(void)
+{
+    static const char *const names[] = {"off", "on", "blink"};
+    printf("led: %s, period %u ms\n", names[led_task_get_state()],
+           (unsigned)led_task_get_period_ms());
+}
+
+static void cmd_led_period(const command_t *command)
+{
+    uint32_t period_ms;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &period_ms))
+    {
+        puts("error: usage led_period <period_ms>");
+    }
+    else if (!led_task_set_period_ms(period_ms))
+    {
+        puts("error: period_ms must be greater than 0");
+    }
+    else
+    {
+        print_led_state();
+    }
+}
+
+static void cmd_led_enable(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_ON);
+    print_led_state();
+}
+
+static void cmd_led_disable(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_OFF);
+    print_led_state();
+}
+
+static void cmd_led_blink(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_BLINK);
+    print_led_state();
+}
+
 static void cmd_calc_pi(const command_t *command)
 {
     uint32_t terms = 1000000;
@@ -89,6 +135,10 @@ static void cmd_main_time_reset(const command_t *command)
 const api_command_t api_commands[] = {
     {"info", "device passport", cmd_info},
     {"uptime", "time since reset", cmd_uptime},
+    {"led_enable", "turn LED on", cmd_led_enable},
+    {"led_disable", "turn LED off", cmd_led_disable},
+    {"led_blink", "start blinking", cmd_led_blink},
+    {"led_period", "led_period <period_ms>", cmd_led_period},
     {"calc_pi", "calculate pi: calc_pi [terms]", cmd_calc_pi},
     {"main_time_exec", "superloop iteration: average and maximum", cmd_main_time_exec},
     {"main_time_reset", "reset maximum iteration", cmd_main_time_reset},
