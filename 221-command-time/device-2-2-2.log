@@ -1,0 +1,63 @@
+задание: 2.2.2
+проект: 221-command-time
+устройство: 2e8a:000a
+серийный номер: 50444672A87E191C
+порт: /dev/cu.usbmodem101
+начало: 2026-12-05T12:35:15
+   0.000 --> uptime
+   0.001 <-- uptime
+   0.001 <-- dbg read_line:72 got uptime
+   0.001 <-- uptime: 4954 ms
+   0.407 --> boot_info
+   0.408 <-- boot_info
+   0.408 <-- dbg read_line:72 got boot_info
+   0.408 <-- vector table   0x10000100
+   0.408 <-- stack top    0x20042000
+   0.408 <-- reset        0x100001f7
+   0.408 <-- reset (even) 0x100001f6
+   0.408 <-- gpio in        0xd0000004
+   0.408 <-- led bit      0
+   0.408 <-- gpio_get     0
+   0.813 --> uptime
+   0.813 <-- uptime
+   0.814 <-- dbg read_line:72 got uptime
+   0.814 <-- uptime: 5766 ms
+   1.221 --> boot_info
+   1.223 <-- boot_info
+   1.223 <-- dbg read_line:72 got boot_info
+   1.223 <-- vector table   0x10000100
+   1.223 <-- stack top    0x20042000
+   1.223 <-- reset        0x100001f7
+   1.223 <-- reset (even) 0x100001f6
+   1.223 <-- gpio in        0xd0000004
+   1.223 <-- led bit      0
+   1.223 <-- gpio_get     0
+   1.626 --> uptime
+   1.626 <-- uptime
+   1.626 <-- dbg read_line:72 got uptime
+   1.626 <-- uptime: 6579 ms
+   2.027 --> boot_info
+   2.028 <-- boot_info
+   2.028 <-- dbg read_line:72 got boot_info
+   2.028 <-- vector table   0x10000100
+   2.028 <-- stack top    0x20042000
+   2.029 <-- reset        0x100001f7
+   2.029 <-- reset (even) 0x100001f6
+   2.029 <-- gpio in        0xd0000004
+   2.029 <-- led bit      1
+   2.029 <-- gpio_get     1
+   2.437 --> uptime
+   2.437 <-- uptime
+   2.437 <-- dbg read_line:72 got uptime
+   2.437 <-- uptime: 7390 ms
+   2.845 --> boot_info
+   2.845 <-- boot_info
+   2.845 <-- dbg read_line:72 got boot_info
+   2.845 <-- vector table   0x10000100
+   2.845 <-- stack top    0x20042000
+   2.845 <-- reset        0x100001f7
+   2.845 <-- reset (even) 0x100001f6
+   2.846 <-- gpio in        0xd0000004
+   2.846 <-- led bit      1
+   2.846 <-- gpio_get     1
+итог: отправлено команд 8, принято строк 48

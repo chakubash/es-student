@@ -1,23 +1,11 @@
 #include <string.h>
 #include "pico/stdlib.h"
-#include "hardware/gpio.h"
 #include "led.h"
 #include "log.h"
 #include "device.h"
 #include "command.h"
 #include "memory.h"
 #include "clock.h"
-
-const uint BUTTON_PIN = 15;
-const uint DEBOUNCE_MS = 20;
-
-bool get_button_debounce(uint pin)
-{
-    bool state = gpio_get(pin);
-    sleep_ms(DEBOUNCE_MS);
-    return state && gpio_get(pin);
-}
-
 
 #define LINE_SIZE 32
 
@@ -26,27 +14,14 @@ static uint line_length;
 static bool line_overflow;
 
 
-static void cmd_enable(void)
-{
-    led_set(true);
-    LOG_INF("led on\n");
-}
-
-static void cmd_disable(void)
-{
-    led_set(false);
-    LOG_INF("led off\n");
-}
-
 static void cmd_ping(void)
 {
     puts("pong");
 }
 
 const struct command_t commands[] = {
+    {"uptime", uptime},
     {"clk_info", clk_info},
-    {"enable", cmd_enable},
-    {"disable", cmd_disable},
     {"info", device_info},
     {"version", log_version},
     {"ping", cmd_ping},
@@ -114,26 +89,28 @@ void read_line(void)
     }
 }
 
+
+const uint BLINK_HALF_PERIOD_MS = 500;
+static uint64_t last_toggle_us;
+
+void blink(void)
+{
+    uint64_t now_us = time_us_64();
+    if (now_us - last_toggle_us >= BLINK_HALF_PERIOD_MS * 1000)
+    {
+        last_toggle_us = now_us;
+        led_toggle();
+    }
+}
+
 int main(void)
 {
     stdio_init_all();
     led_init();
 
-    gpio_init(BUTTON_PIN);
-    gpio_set_dir(BUTTON_PIN, GPIO_IN);
-    gpio_pull_up(BUTTON_PIN);
-    bool previous = false;
-
     while (1)
     {
-        bool current = get_button_debounce(BUTTON_PIN);
-        if (previous && !current)
-        {
-            led_toggle();
-            LOG_INF("led %s\n", led_is_on() ? "on" : "off");
-        }
-        previous = current;
-
+        blink();
         read_line();
     }
 }
