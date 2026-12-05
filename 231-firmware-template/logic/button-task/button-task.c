@@ -4,7 +4,7 @@
 
 #include <stddef.h>
 
-enum { BUTTON_DEBOUNCE_MS = 20 };
+enum { BUTTON_DEBOUNCE_US = 20 * 1000 };
 
 typedef enum
 {
@@ -17,7 +17,7 @@ typedef enum
 typedef struct
 {
     button_state_t state;
-    uint64_t changed_ms;
+    uint64_t changed_us;
     uint32_t press_count;
     button_task_callback_t on_press;
 } button_t;
@@ -29,14 +29,14 @@ void button_task_init(button_task_callback_t on_press)
     button = (button_t){.on_press = on_press};
 }
 
-static void update_button(button_t *button, bool pressed, uint64_t now_ms)
+static void update_button(button_t *button, bool pressed, uint64_t now_us)
 {
     switch (button->state)
     {
     case BUTTON_RELEASED:
         if (pressed)
         {
-            button->changed_ms = now_ms;
+            button->changed_us = now_us;
             button->state = BUTTON_PRESS_FILTER;
         }
         break;
@@ -45,7 +45,7 @@ static void update_button(button_t *button, bool pressed, uint64_t now_ms)
         {
             button->state = BUTTON_RELEASED;
         }
-        else if (now_ms - button->changed_ms >= BUTTON_DEBOUNCE_MS)
+        else if (now_us - button->changed_us >= BUTTON_DEBOUNCE_US)
         {
             button->state = BUTTON_PRESSED;
             button->press_count++;
@@ -58,7 +58,7 @@ static void update_button(button_t *button, bool pressed, uint64_t now_ms)
     case BUTTON_PRESSED:
         if (!pressed)
         {
-            button->changed_ms = now_ms;
+            button->changed_us = now_us;
             button->state = BUTTON_RELEASE_FILTER;
         }
         break;
@@ -67,7 +67,7 @@ static void update_button(button_t *button, bool pressed, uint64_t now_ms)
         {
             button->state = BUTTON_PRESSED;
         }
-        else if (now_ms - button->changed_ms >= BUTTON_DEBOUNCE_MS)
+        else if (now_us - button->changed_us >= BUTTON_DEBOUNCE_US)
         {
             button->state = BUTTON_RELEASED;
         }
@@ -77,7 +77,7 @@ static void update_button(button_t *button, bool pressed, uint64_t now_ms)
 
 void button_task_handle(void)
 {
-    update_button(&button, platform_button_read(), systime_ms());
+    update_button(&button, platform_button_read(), systime_us());
 }
 
 bool button_task_is_pressed(void)
