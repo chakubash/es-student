@@ -1,0 +1,16 @@
+задание: 2.1.5
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 50444672A87E191C
+порт: /dev/cu.usbmodem101
+начало: 2026-12-05T12:29:32
+   0.000 --> dev_info
+   0.176 <-- dev_info
+   0.177 <-- dbg read_line:94 got dev_info
+   0.177 <-- struct          address     size offset value
+   0.177 <-- device_card     0x20000f44    20
+   0.177 <-- - version       0x20000f44     4      0 0x00010000
+   0.177 <-- - name          0x20000f48    13      4 es-cmd-usb
+   0.178 <-- - revision      0x20000f55     1     17 2
+   0.178 <-- fields 18, sizeof 20, padding 2
+итог: отправлено команд 1, принято строк 8

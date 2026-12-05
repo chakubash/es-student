@@ -50,6 +50,7 @@ const struct command_t commands[] = {
     {"ping", cmd_ping},
     {"mem_info", mem_info},
     {"fw_info", fw_info},
+    {"dev_info", dev_info},
 };
 
 const uint command_count = sizeof(commands) / sizeof(commands[0]);
