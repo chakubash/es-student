@@ -57,6 +57,8 @@ static void cmd_main_time_reset(void)
 }
 
 const struct command_t commands[] = {
+    {"clk_sys_default", clk_sys_default},
+    {"clk_sys_low", clk_sys_low},
     {"main_time_reset", cmd_main_time_reset},
     {"main_time_exec", cmd_main_time_exec},
     {"calc_pi", cmd_calc_pi},
