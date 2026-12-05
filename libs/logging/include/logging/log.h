@@ -1,5 +1,4 @@
-#ifndef LOG_H
-#define LOG_H
+#pragma once
 
 #include <stdio.h>
 
@@ -42,5 +41,3 @@ void log_prefix(const char *level, const char *function, int line);
             printf(__VA_ARGS__);                               \
         }                                                      \
     } while (0)
-
-#endif
