@@ -5,6 +5,7 @@
 #include "profiling/profiling.h"
 #include "led-task/led-task.h"
 #include "button-task/button-task.h"
+#include "pi-task/pi-task.h"
 
 int main(void)
 {
@@ -25,5 +26,6 @@ int main(void)
         }
         led_task_handle();
         button_task_handle();
+        pi_task_handle();
     }
 }

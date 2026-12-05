@@ -5,6 +5,7 @@
 #include "systime/systime.h"
 #include "led-task/led-task.h"
 #include "button-task/button-task.h"
+#include "pi-task/pi-task.h"
 
 #include <errno.h>
 #include <stdio.h>
@@ -101,30 +102,40 @@ static void cmd_button(const command_t *command)
            (unsigned)button_task_get_press_count());
 }
 
-static void cmd_calc_pi(const command_t *command)
+static void cmd_pi_start(const command_t *command)
 {
     uint32_t terms = 1000000;
     if (command->argc > 1 || (command->argc == 1 && !parse_u32(command->argv[0], &terms)))
     {
-        puts("error: usage calc_pi [terms]");
-        return;
+        puts("error: usage pi_start [terms]");
     }
-    if (terms == 0)
+    else if (terms == 0)
     {
         puts("error: terms must be greater than 0");
-        return;
     }
-    uint64_t start = systime_us();
-    double sum = 0.0;
-    for (uint32_t i = 0; i < terms; i++)
+    else if (!pi_task_start(terms))
     {
-        double term = 1.0 / (2.0 * i + 1.0);
-        sum += (i & 1u) ? -term : term;
+        puts("error: pi is busy");
     }
-    volatile double pi = 4.0 * sum;
-    uint64_t elapsed = systime_us() - start;
-    printf("pi: %.9f\n", pi);
-    printf("time: %llu ms\n", (unsigned long long)(elapsed / 1000));
+    else
+    {
+        printf("pi: started, %u terms\n", (unsigned)terms);
+    }
+}
+
+static void cmd_pi(const command_t *command)
+{
+    (void)command;
+    double value;
+    uint64_t time_ms;
+    if (pi_task_get_result(&value, &time_ms))
+    {
+        printf("pi: %.9f in %llu ms\n", value, (unsigned long long)time_ms);
+    }
+    else
+    {
+        puts(pi_task_state() == PI_RUNNING ? "pi: running" : "pi: not started");
+    }
 }
 
 static void cmd_main_time_exec(const command_t *command)
@@ -148,7 +159,8 @@ const api_command_t api_commands[] = {
     {"led_blink", "start blinking", cmd_led_blink},
     {"led_period", "led_period <period_ms>", cmd_led_period},
     {"button", "button state and press count", cmd_button},
-    {"calc_pi", "calculate pi: calc_pi [terms]", cmd_calc_pi},
+    {"pi_start", "pi_start [terms]", cmd_pi_start},
+    {"pi", "show result or progress", cmd_pi},
     {"main_time_exec", "superloop iteration: average and maximum", cmd_main_time_exec},
     {"main_time_reset", "reset maximum iteration", cmd_main_time_reset},
 };
