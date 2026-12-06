@@ -1,0 +1,10 @@
+#pragma once
+
+enum
+{
+    STOPWATCH_LOOP,
+    STOPWATCH_COMMAND,
+    STOPWATCH_LED,
+    STOPWATCH_BUTTON,
+    STOPWATCH_PI
+};
