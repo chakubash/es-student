@@ -4,7 +4,7 @@
 
 #include <stddef.h>
 
-enum { BUTTON_DEBOUNCE_MS = 20 };
+enum { BUTTON_DEBOUNCE_MS = 20, LONG_PRESS_MS = 1000 };
 
 typedef enum
 {
@@ -19,14 +19,18 @@ typedef struct
     button_state_t state;
     uint64_t changed_ms;
     uint32_t press_count;
+    uint64_t pressed_ms;
+    bool long_reported;
     button_task_callback_t on_press;
+    button_task_callback_t on_long_press;
 } button_t;
 
 static button_t buttons[PLATFORM_BUTTON_COUNT];
 
-void button_task_init(platform_button_t id, button_task_callback_t on_press)
+void button_task_init(platform_button_t id, button_task_callback_t on_press,
+                      button_task_callback_t on_long_press)
 {
-    buttons[id] = (button_t){.on_press = on_press};
+    buttons[id] = (button_t){.on_press = on_press, .on_long_press = on_long_press};
 }
 
 static void update_button(button_t *button, bool pressed, uint64_t now_ms)
@@ -49,7 +53,9 @@ static void update_button(button_t *button, bool pressed, uint64_t now_ms)
         {
             button->state = BUTTON_PRESSED;
             button->press_count++;
-            if (button->on_press != NULL)
+            button->pressed_ms = now_ms;
+            button->long_reported = false;
+            if (button->on_long_press == NULL && button->on_press != NULL)
             {
                 button->on_press();
             }
@@ -61,6 +67,12 @@ static void update_button(button_t *button, bool pressed, uint64_t now_ms)
             button->changed_ms = now_ms;
             button->state = BUTTON_RELEASE_FILTER;
         }
+        else if (button->on_long_press != NULL && !button->long_reported &&
+                 now_ms - button->pressed_ms >= LONG_PRESS_MS)
+        {
+            button->long_reported = true;
+            button->on_long_press();
+        }
         break;
     case BUTTON_RELEASE_FILTER:
         if (pressed)
@@ -70,6 +82,10 @@ static void update_button(button_t *button, bool pressed, uint64_t now_ms)
         else if (now_ms - button->changed_ms >= BUTTON_DEBOUNCE_MS)
         {
             button->state = BUTTON_RELEASED;
+            if (button->on_long_press != NULL && !button->long_reported && button->on_press != NULL)
+            {
+                button->on_press();
+            }
         }
         break;
     }
