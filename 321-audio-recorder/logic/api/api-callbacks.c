@@ -168,6 +168,12 @@ static void cmd_profiling_reset(const command_t *command)
 static void cmd_get_voltage(const command_t *command)
 {
     (void)command;
+
+    if (platform_adc_busy())
+    {
+        puts("error: adc busy");
+        return;
+    }
     printf("voltage: %.3f V\n", platform_voltage_read());
 }
 
@@ -175,6 +181,12 @@ static void cmd_get_voltage(const command_t *command)
 static void cmd_get_temp(const command_t *command)
 {
     (void)command;
+
+    if (platform_adc_busy())
+    {
+        puts("error: adc busy");
+        return;
+    }
     printf("temp: %.1f C\n", platform_temp_read());
 }
 
@@ -189,6 +201,12 @@ void api_print_telemetry(const telemetry_record_t *record)
 
 static void cmd_tm_start(const command_t *command)
 {
+
+    if (platform_adc_busy())
+    {
+        puts("error: adc busy");
+        return;
+    }
     uint32_t period_ms = TELEMETRY_DEFAULT_PERIOD_MS;
     if (command->argc > 1 || (command->argc == 1 && !parse_u32(command->argv[0], &period_ms)))
     {
@@ -250,7 +268,60 @@ static void cmd_timer_blink_stop(const command_t *command)
     printf("timer_blink: stopped, %u toggles\n", (unsigned)platform_blink_stop());
 }
 
+
+static void cmd_cap_start(const command_t *command)
+{
+    uint32_t count, period_us;
+    if (command->argc != 2 || !parse_u32(command->argv[0], &count) ||
+        !parse_u32(command->argv[1], &period_us))
+    {
+        puts("error: usage cap_start <N> <period_us>");
+    }
+    else if (count == 0 || count > PLATFORM_CAPTURE_MAX || period_us < 10)
+    {
+        puts("error: N must be 1..2000, period_us at least 10");
+    }
+    else if (telemetry_task_get_state() == TELEMETRY_STATE_RUN ||
+             !platform_capture_start(count, period_us))
+    {
+        puts("error: adc busy");
+    }
+    else
+    {
+        printf("capture: started, %u samples, period %u us\n", (unsigned)count, (unsigned)period_us);
+    }
+}
+
+static void cmd_cap_dump(const command_t *command)
+{
+    (void)command;
+    if (!platform_capture_done())
+    {
+        puts(platform_adc_busy() ? "error: adc busy" : "error: no capture");
+        return;
+    }
+    platform_capture_t capture;
+    platform_capture_get(&capture);
+    printf("capture: %u samples, period %u us, interval %u..%u us, handler %.1f %%\n",
+           (unsigned)capture.count, (unsigned)capture.period_us, (unsigned)capture.min_interval_us,
+           (unsigned)capture.max_interval_us, capture.handler_percent);
+    for (uint32_t i = 0; i < capture.count; i++)
+    {
+        if (i % 16 == 0)
+        {
+            printf("cap:");
+        }
+        printf(" %u", (unsigned)capture.samples[i]);
+        if (i % 16 == 15 || i + 1 == capture.count)
+        {
+            putchar('\n');
+        }
+    }
+}
+
 const api_command_t api_commands[] = {
+    {"cap_start", "cap_start <N> <period_us>", cmd_cap_start},
+    {"cap_dump", "summary and capture samples", cmd_cap_dump},
     {"timer_blink_start", "timer_blink_start <period_ms>", cmd_timer_blink_start},
     {"timer_blink_stop", "stop timer blink", cmd_timer_blink_stop},
     {"charge_on", "charge the RC circuit", cmd_charge_on},
