@@ -16,6 +16,7 @@ target_include_directories(platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(platform PRIVATE pico_stdlib hardware_adc hardware_dma hardware_irq)
 
 add_library(logic STATIC
+    logic/stream-task/stream-task.c
     logic/block-task/block-task.c
     logic/telemetry-task/telemetry-task.c
     logic/api/api.c

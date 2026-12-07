@@ -1,3 +1,4 @@
+#include "stream-task/stream-task.h"
 #include "block-task/block-task.h"
 #include "api/api.h"
 #include "firmware.h"
@@ -18,6 +19,8 @@ int main(void)
     telemetry_task_init(api_print_telemetry);
     button_task_init(led_task_next_state);
     LOG_INF("%s %s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
+    stream_task_init(api_send_frame);
+    profiling_stopwatch_init(STOPWATCH_STREAM, "stream");
     profiling_stopwatch_init(STOPWATCH_LOOP, "loop");
     profiling_stopwatch_init(STOPWATCH_COMMAND, "command");
     profiling_stopwatch_init(STOPWATCH_LED, "led");
@@ -54,6 +57,10 @@ int main(void)
         profiling_stop(STOPWATCH_TELEMETRY);
 
         block_task_handle();
+
+        profiling_start(STOPWATCH_STREAM);
+        stream_task_handle();
+        profiling_stop(STOPWATCH_STREAM);
 
         profiling_stop(STOPWATCH_LOOP);
     }

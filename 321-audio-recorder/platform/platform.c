@@ -14,6 +14,7 @@ enum { LED_PIN = 25, BUTTON_PIN = 15 };
 #define ADC_LEVELS 4096
 
 static void block_init(void);
+static void stream_init(void);
 
 void platform_init(void)
 {
@@ -34,6 +35,7 @@ void platform_init(void)
     adc_gpio_init(ADC_PIN);
     adc_set_temp_sensor_enabled(true);
     block_init();
+    stream_init();
 }
 
 void platform_led_set(bool on)
@@ -102,7 +104,7 @@ bool platform_blink_start(uint32_t period_ms)
     return blink_running;
 }
 
-typedef enum { ADC_FREE, ADC_CAPTURE, ADC_BLOCK } adc_user_t;
+typedef enum { ADC_FREE, ADC_CAPTURE, ADC_BLOCK, ADC_STREAM } adc_user_t;
 static volatile adc_user_t adc_user;
 
 static repeating_timer_t capture_timer;
@@ -264,4 +266,121 @@ static void block_init(void)
     dma_channel_set_irq1_enabled(block_channel, true);
     irq_set_exclusive_handler(DMA_IRQ_1, on_block_done);
     irq_set_enabled(DMA_IRQ_1, true);
+}
+
+static int stream_channels[2];
+static uint8_t stream_buffers[2][PLATFORM_STREAM_BYTES] __attribute__((aligned(4)));
+static volatile bool stream_ready[2];
+static volatile uint32_t stream_overruns;
+static uint32_t stream_samples;
+static uint32_t stream_next;
+
+static void on_stream_buffer(void)
+{
+    for (uint i = 0; i < 2; i++)
+    {
+        int channel = stream_channels[i];
+        if (dma_channel_get_irq0_status(channel))
+        {
+            dma_channel_acknowledge_irq0(channel);
+            dma_channel_set_write_addr(channel, stream_buffers[i], false);
+            if (stream_ready[1u - i])
+            {
+                stream_overruns++;
+                stream_ready[1u - i] = false;
+            }
+            stream_ready[i] = true;
+        }
+    }
+}
+
+bool platform_stream_start(uint8_t bits)
+{
+    if (platform_adc_busy() || bits != 16)
+    {
+        return false;
+    }
+    stream_samples = PLATFORM_STREAM_BYTES / 2;
+    adc_free_running();
+    for (uint i = 0; i < 2; i++)
+    {
+        int channel = stream_channels[i];
+        dma_channel_config cfg = dma_channel_get_default_config(channel);
+        channel_config_set_transfer_data_size(&cfg, DMA_SIZE_16);
+        channel_config_set_read_increment(&cfg, false);
+        channel_config_set_write_increment(&cfg, true);
+        channel_config_set_dreq(&cfg, DREQ_ADC);
+        channel_config_set_chain_to(&cfg, stream_channels[1u - i]);
+        dma_channel_configure(channel, &cfg, stream_buffers[i], &adc_hw->fifo, stream_samples, false);
+        dma_channel_acknowledge_irq0(channel);
+        dma_channel_set_irq0_enabled(channel, true);
+        stream_ready[i] = false;
+    }
+    stream_overruns = 0;
+    stream_next = 0;
+    adc_user = ADC_STREAM;
+    dma_channel_start(stream_channels[0]);
+    adc_run(true);
+    return true;
+}
+
+void platform_stream_stop(void)
+{
+    if (adc_user != ADC_STREAM)
+    {
+        return;
+    }
+    adc_run(false);
+    // Разрываем цепь, чтобы каналы не перезапускали друг друга при остановке.
+    // Из-за RP2040-E13 отмена может вызвать ложное IRQ. Отключаем и подтверждаем его.
+    for (uint i = 0; i < 2; i++)
+    {
+        int channel = stream_channels[i];
+        dma_channel_set_irq0_enabled(channel, false);
+        dma_channel_config cfg = dma_get_channel_config(channel);
+        channel_config_set_chain_to(&cfg, channel);
+        dma_channel_set_config(channel, &cfg, false);
+    }
+    for (uint i = 0; i < 2; i++)
+    {
+        int channel = stream_channels[i];
+        dma_channel_abort(channel);
+        dma_channel_acknowledge_irq0(channel);
+    }
+    adc_one_shot();
+    adc_user = ADC_FREE;
+}
+
+const uint8_t *platform_stream_next(uint32_t *samples)
+{
+    if (!stream_ready[stream_next])
+    {
+        return NULL;
+    }
+    *samples = stream_samples;
+    return stream_buffers[stream_next];
+}
+
+void platform_stream_release(void)
+{
+    stream_ready[stream_next] = false;
+    stream_next = 1u - stream_next;
+}
+
+uint32_t platform_stream_overruns(void)
+{
+    return stream_overruns;
+}
+
+void platform_write(const void *data, uint32_t bytes)
+{
+    stdio_put_string(data, (int)bytes, false, false);
+}
+
+static void stream_init(void)
+{
+    stream_channels[0] = dma_claim_unused_channel(true);
+    stream_channels[1] = dma_claim_unused_channel(true);
+    irq_set_exclusive_handler(DMA_IRQ_0, on_stream_buffer);
+    irq_set_enabled(DMA_IRQ_0, true);
 }
