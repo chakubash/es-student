@@ -178,7 +178,42 @@ static void cmd_get_temp(const command_t *command)
     printf("temp: %.1f C\n", platform_temp_read());
 }
 
+
+enum { TELEMETRY_DEFAULT_PERIOD_MS = 100 };
+
+void api_print_telemetry(const telemetry_record_t *record)
+{
+    printf("tm: %llu %.3f %.1f\n", (unsigned long long)record->time_us,
+           record->voltage_v, record->temp_c);
+}
+
+static void cmd_tm_start(const command_t *command)
+{
+    uint32_t period_ms = TELEMETRY_DEFAULT_PERIOD_MS;
+    if (command->argc > 1 || (command->argc == 1 && !parse_u32(command->argv[0], &period_ms)))
+    {
+        puts("error: usage tm_start [<period_ms>]");
+    }
+    else if (!telemetry_task_start(period_ms))
+    {
+        puts("error: period_ms must be at least 10");
+    }
+    else
+    {
+        printf("telemetry: started, period %u ms\n", (unsigned)telemetry_task_get_period_ms());
+    }
+}
+
+static void cmd_tm_stop(const command_t *command)
+{
+    (void)command;
+    telemetry_task_stop();
+    puts("telemetry: stopped");
+}
+
 const api_command_t api_commands[] = {
+    {"tm_start", "tm_start [<period_ms>]", cmd_tm_start},
+    {"tm_stop", "stop telemetry", cmd_tm_stop},
     {"get_temp", "chip temperature, degrees Celsius", cmd_get_temp},
     {"get_voltage", "voltage on GP26, ADC input 0", cmd_get_voltage},
     {"info", "device passport", cmd_info},

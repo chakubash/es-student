@@ -16,6 +16,7 @@ target_include_directories(platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(platform PRIVATE pico_stdlib hardware_adc)
 
 add_library(logic STATIC
+    logic/telemetry-task/telemetry-task.c
     logic/api/api.c
     logic/api/api-callbacks.c
     logic/led-task/led-task.c
