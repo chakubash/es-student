@@ -1,0 +1,77 @@
+задание: 3.2.1
+проект: 321-audio-recorder
+устройство: 2e8a:000a
+серийный номер: 50444672A87E191C
+порт: /dev/cu.usbmodem101
+начало: 2026-12-08T01:25:54
+   0.000 --> 
+   0.540 --> help
+   0.541 <-- help
+   0.541 <-- help             list of commands
+   0.541 <-- timer_blink_start timer_blink_start <period_ms>
+   0.542 <-- timer_blink_stop stop timer blink
+   0.542 <-- charge_on        charge the RC circuit
+   0.542 <-- charge_off       discharge the RC circuit
+   0.542 <-- tm_start         tm_start [<period_ms>]
+   0.542 <-- tm_stop          stop telemetry
+   0.542 <-- get_temp         chip temperature, degrees Celsius
+   0.542 <-- get_voltage      voltage on GP26, ADC input 0
+   0.542 <-- info             device passport
+   0.542 <-- uptime           time since reset
+   0.542 <-- led_enable       turn LED on
+   0.542 <-- led_disable      turn LED off
+   0.542 <-- led_blink        start blinking
+   0.543 <-- led_period       led_period <period_ms>
+   0.543 <-- button           button state and press count
+   0.543 <-- pi_start         pi_start [terms]
+   0.543 <-- pi               show result or progress
+   0.543 <-- profiling        show stopwatch results
+   0.543 <-- profiling_reset  reset stopwatches
+   1.557 --> info
+   1.558 <-- info
+   1.558 <-- name: es-recorder
+   1.558 <-- version: 1.0.0
+   1.558 <-- project: 321-audio-recorder
+   1.558 <-- repo: https://github.com/chakubash/es-student
+   1.558 <-- board: pico
+   1.558 <-- serial: 50444672A87E191C
+   1.558 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.558 <-- pico-sdk: 2.3.0
+   2.570 --> timer_blink_start 250
+   2.571 <-- timer_blink_start 250
+   2.571 <-- timer_blink: started, period 250 ms
+   3.596 --> pi_start 3000000
+   3.597 <-- pi_start 3000000
+   3.597 <-- pi: started, 3000000 terms
+   4.631 --> uptime
+   4.634 <-- uptime
+   4.635 <-- uptime: 9470 ms
+   5.653 --> info
+   5.655 <-- info
+   5.655 <-- name: es-recorder
+   5.655 <-- version: 1.0.0
+   5.655 <-- project: 321-audio-recorder
+   5.655 <-- repo: https://github.com/chakubash/es-student
+   5.655 <-- board: pico
+   5.655 <-- serial: 50444672A87E191C
+   5.655 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   5.655 <-- pico-sdk: 2.3.0
+   6.672 --> pi
+   6.673 <-- pi
+   6.673 <-- pi: running
+   8.709 --> timer_blink_stop
+   8.716 <-- timer_blink_stop
+   8.717 <-- timer_blink: stopped, 24 toggles
+   9.731 --> timer_blink_start 100
+   9.740 <-- timer_blink_start 100
+   9.741 <-- timer_blink: started, period 100 ms
+  11.778 --> timer_blink_stop
+  11.785 <-- timer_blink_stop
+  11.786 <-- timer_blink: stopped, 20 toggles
+  12.799 --> timer_blink_start 5
+  12.808 <-- timer_blink_start 5
+  12.808 <-- error: period_ms must be 10..60000
+  13.344 --> timer_blink_start
+  13.352 <-- timer_blink_start
+  13.352 <-- error: usage timer_blink_start <period_ms>
+итог: отправлено кадров 13, принято строк 57
