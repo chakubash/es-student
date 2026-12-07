@@ -1,0 +1,64 @@
+задание: 3.2.3
+проект: 321-audio-recorder
+устройство: 2e8a:000a
+серийный номер: 50444672A87E191C
+порт: /dev/cu.usbmodem101
+начало: 2026-12-08T01:36:57
+   0.000 --> 
+   0.540 --> help
+   0.540 <-- help
+   0.541 <-- help             list of commands
+   0.541 <-- dma_cap          dma_cap <N>
+   0.541 <-- cap_start        cap_start <N> <period_us>
+   0.541 <-- cap_dump         summary and capture samples
+   0.541 <-- timer_blink_start timer_blink_start <period_ms>
+   0.541 <-- timer_blink_stop stop timer blink
+   0.541 <-- charge_on        charge the RC circuit
+   0.541 <-- charge_off       discharge the RC circuit
+   0.541 <-- tm_start         tm_start [<period_ms>]
+   0.541 <-- tm_stop          stop telemetry
+   0.542 <-- get_temp         chip temperature, degrees Celsius
+   0.542 <-- get_voltage      voltage on GP26, ADC input 0
+   0.542 <-- info             device passport
+   0.542 <-- uptime           time since reset
+   0.542 <-- led_enable       turn LED on
+   0.542 <-- led_disable      turn LED off
+   0.542 <-- led_blink        start blinking
+   0.542 <-- led_period       led_period <period_ms>
+   0.542 <-- button           button state and press count
+   0.543 <-- pi_start         pi_start [terms]
+   0.543 <-- pi               show result or progress
+   0.543 <-- profiling        show stopwatch results
+   0.543 <-- profiling_reset  reset stopwatches
+   1.556 --> info
+   1.557 <-- info
+   1.558 <-- name: es-recorder
+   1.558 <-- version: 1.0.0
+   1.558 <-- project: 321-audio-recorder
+   1.558 <-- repo: https://github.com/chakubash/es-student
+   1.558 <-- board: pico
+   1.558 <-- serial: 50444672A87E191C
+   1.558 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.558 <-- pico-sdk: 2.3.0
+   2.573 --> dma_cap 1000
+   2.574 <-- dma_cap 1000
+   2.597 <-- dma_cap: 1000 samples in 22674 us, expected 22675 us, min 748 max 952 mean 949.2
+   3.081 --> dma_cap 4410
+   3.082 <-- dma_cap 4410
+   3.184 <-- dma_cap: 4410 samples in 100002 us, expected 100000 us, min 750 max 953 mean 950.5
+   3.608 --> dma_cap 8192
+   3.609 <-- dma_cap 8192
+   3.796 <-- dma_cap: 8192 samples in 185762 us, expected 185759 us, min 751 max 953 mean 950.7
+   4.108 --> uptime
+   4.109 <-- uptime
+   4.109 <-- uptime: 9100 ms
+   4.636 --> dma_cap 0
+   4.637 <-- dma_cap 0
+   4.638 <-- error: N must be 1..8192
+   5.168 --> dma_cap 9000
+   5.169 <-- dma_cap 9000
+   5.169 <-- error: N must be 1..8192
+   5.705 --> dma_cap
+   5.706 <-- dma_cap
+   5.706 <-- error: usage dma_cap <N>
+итог: отправлено кадров 10, принято строк 47

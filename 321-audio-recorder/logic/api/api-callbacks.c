@@ -1,4 +1,5 @@
 #include "api/api-commands.h"
+#include "block-task/block-task.h"
 #include "platform/platform.h"
 #include "device/device.h"
 #include "firmware.h"
@@ -319,7 +320,50 @@ static void cmd_cap_dump(const command_t *command)
     }
 }
 
+
+static void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t elapsed_us)
+{
+    uint16_t min = UINT16_MAX;
+    uint16_t max = 0;
+    uint32_t sum = 0;
+    for (uint32_t i = 0; i < count; i++)
+    {
+        uint16_t sample = samples[i];
+        if (sample < min)
+        {
+            min = sample;
+        }
+        if (sample > max)
+        {
+            max = sample;
+        }
+        sum += sample;
+    }
+    uint32_t expected = (uint64_t)count * 1000000 / PLATFORM_SAMPLE_RATE_HZ;
+    printf("dma_cap: %u samples in %u us, expected %u us, min %u max %u mean %.1f\n",
+           (unsigned)count, (unsigned)elapsed_us, (unsigned)expected,
+           (unsigned)min, (unsigned)max, (double)sum / count);
+}
+
+static void cmd_dma_cap(const command_t *command)
+{
+    uint32_t count;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &count))
+    {
+        puts("error: usage dma_cap <N>");
+    }
+    else if (count == 0 || count > PLATFORM_BLOCK_MAX)
+    {
+        puts("error: N must be 1..8192");
+    }
+    else if (telemetry_task_get_state() == TELEMETRY_STATE_RUN || !block_task_start(count, print_dma_cap))
+    {
+        puts("error: adc busy");
+    }
+}
+
 const api_command_t api_commands[] = {
+    {"dma_cap", "dma_cap <N>", cmd_dma_cap},
     {"cap_start", "cap_start <N> <period_us>", cmd_cap_start},
     {"cap_dump", "summary and capture samples", cmd_cap_dump},
     {"timer_blink_start", "timer_blink_start <period_ms>", cmd_timer_blink_start},
