@@ -426,7 +426,45 @@ static void cmd_generate_tone(const command_t *command)
     }
 }
 
+
+static void cmd_wdt_enable(const command_t *command)
+{
+    uint32_t timeout;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &timeout))
+    {
+        puts("error: usage wdt_enable <timeout_ms>");
+    }
+    else if (!platform_watchdog_enable(timeout))
+    {
+        puts("error: timeout_ms must be 1..8388");
+    }
+    else
+    {
+        printf("wdt: enabled, timeout %u ms\n", (unsigned)timeout);
+    }
+}
+
+static void cmd_reset_reason(const command_t *command)
+{
+    (void)command;
+    uint32_t restarts;
+    bool watchdog = platform_watchdog_caused_reset(&restarts);
+    printf("reset: %s, restarts %u\n", watchdog ? "watchdog" : "other", (unsigned)restarts);
+}
+
+static void cmd_hang(const command_t *command)
+{
+    (void)command;
+    puts("hang: waiting for watchdog");
+    while (1)
+    {
+    }
+}
+
 const api_command_t api_commands[] = {
+    {"wdt_enable", "wdt_enable <timeout_ms>", cmd_wdt_enable},
+    {"reset_reason", "cause of last reset", cmd_reset_reason},
+    {"hang", "test watchdog reset", cmd_hang},
     {"generate_tone", "generate_tone <Hz>", cmd_generate_tone},
     {"stream_start", "stream_start [8|16]", cmd_stream_start},
     {"stream_stop", "stop audio stream", cmd_stream_stop},

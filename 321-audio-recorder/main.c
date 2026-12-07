@@ -63,5 +63,6 @@ int main(void)
         profiling_stop(STOPWATCH_STREAM);
 
         profiling_stop(STOPWATCH_LOOP);
+        platform_watchdog_feed();
     }
 }

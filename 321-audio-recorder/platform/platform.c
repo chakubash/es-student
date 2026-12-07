@@ -5,6 +5,7 @@
 #include "hardware/irq.h"
 #include "hardware/pwm.h"
 #include "hardware/clocks.h"
+#include "hardware/watchdog.h"
 
 enum { LED_PIN = 25, BUTTON_PIN = 15 };
 
@@ -18,9 +19,11 @@ enum { LED_PIN = 25, BUTTON_PIN = 15 };
 static void block_init(void);
 static void stream_init(void);
 static void tone_init(void);
+static void watchdog_init(void);
 
 void platform_init(void)
 {
+    watchdog_init();
     stdio_init_all();
     gpio_init(LED_PIN);
     gpio_put(LED_PIN, false);
@@ -421,4 +424,41 @@ static void tone_init(void)
     pwm_init(slice, &config, false);
     pwm_set_gpio_level(TONE_PIN, 0);
     pwm_set_enabled(slice, true);
+}
+
+#define WATCHDOG_MAX_MS 8388
+static bool watchdog_reset;
+static uint32_t watchdog_restarts;
+static bool watchdog_active;
+
+bool platform_watchdog_enable(uint32_t timeout_ms)
+{
+    if (timeout_ms == 0 || timeout_ms > WATCHDOG_MAX_MS)
+    {
+        return false;
+    }
+    watchdog_enable(timeout_ms, true);
+    watchdog_active = true;
+    return true;
+}
+
+void platform_watchdog_feed(void)
+{
+    if (watchdog_active)
+    {
+        watchdog_update();
+    }
+}
+
+bool platform_watchdog_caused_reset(uint32_t *restarts)
+{
+    *restarts = watchdog_restarts;
+    return watchdog_reset;
+}
+
+static void watchdog_init(void)
+{
+    watchdog_reset = watchdog_enable_caused_reboot();
+    watchdog_restarts = watchdog_reset ? watchdog_hw->scratch[0] + 1 : 0;
+    watchdog_hw->scratch[0] = watchdog_restarts;
 }
