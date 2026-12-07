@@ -3,6 +3,8 @@
 #include "hardware/adc.h"
 #include "hardware/dma.h"
 #include "hardware/irq.h"
+#include "hardware/pwm.h"
+#include "hardware/clocks.h"
 
 enum { LED_PIN = 25, BUTTON_PIN = 15 };
 
@@ -15,6 +17,7 @@ enum { LED_PIN = 25, BUTTON_PIN = 15 };
 
 static void block_init(void);
 static void stream_init(void);
+static void tone_init(void);
 
 void platform_init(void)
 {
@@ -36,6 +39,7 @@ void platform_init(void)
     adc_set_temp_sensor_enabled(true);
     block_init();
     stream_init();
+    tone_init();
 }
 
 void platform_led_set(bool on)
@@ -383,4 +387,38 @@ static void stream_init(void)
     stream_channels[1] = dma_claim_unused_channel(true);
     irq_set_exclusive_handler(DMA_IRQ_0, on_stream_buffer);
     irq_set_enabled(DMA_IRQ_0, true);
+}
+
+#define TONE_PIN 20
+#define TONE_COUNT_HZ 1000000
+
+bool platform_tone_set(uint32_t freq_hz)
+{
+    if (freq_hz != 0 && (freq_hz < 20 || freq_hz > 20000))
+    {
+        return false;
+    }
+    uint slice = pwm_gpio_to_slice_num(TONE_PIN);
+    if (freq_hz == 0)
+    {
+        pwm_set_gpio_level(TONE_PIN, 0);
+    }
+    else
+    {
+        uint32_t ticks = TONE_COUNT_HZ / freq_hz;
+        pwm_set_wrap(slice, ticks - 1);
+        pwm_set_gpio_level(TONE_PIN, ticks / 2);
+    }
+    return true;
+}
+
+static void tone_init(void)
+{
+    gpio_set_function(TONE_PIN, GPIO_FUNC_PWM);
+    uint slice = pwm_gpio_to_slice_num(TONE_PIN);
+    pwm_config config = pwm_get_default_config();
+    pwm_config_set_clkdiv(&config, (float)clock_get_hz(clk_sys) / TONE_COUNT_HZ);
+    pwm_init(slice, &config, false);
+    pwm_set_gpio_level(TONE_PIN, 0);
+    pwm_set_enabled(slice, true);
 }

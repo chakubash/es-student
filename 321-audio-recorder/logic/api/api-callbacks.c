@@ -404,7 +404,30 @@ static void cmd_stream_stop(const command_t *command)
            (unsigned)stream_task_get_overruns());
 }
 
+
+static void cmd_generate_tone(const command_t *command)
+{
+    uint32_t freq;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &freq))
+    {
+        puts("error: usage generate_tone <Hz>");
+    }
+    else if (!platform_tone_set(freq))
+    {
+        puts("error: Hz must be 0 or 20..20000");
+    }
+    else if (freq == 0)
+    {
+        puts("tone: off");
+    }
+    else
+    {
+        printf("tone: %u Hz\n", (unsigned)freq);
+    }
+}
+
 const api_command_t api_commands[] = {
+    {"generate_tone", "generate_tone <Hz>", cmd_generate_tone},
     {"stream_start", "stream_start [8|16]", cmd_stream_start},
     {"stream_stop", "stop audio stream", cmd_stream_stop},
     {"dma_cap", "dma_cap <N>", cmd_dma_cap},
